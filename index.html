@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VUP2.0</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #050505;
+      color: #eee;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 25px 6%;
+      border-bottom: 1px solid #222;
+      position: relative;
+    }
+
+    nav { display: flex; gap: 22px; flex-wrap: wrap; }
+
+    a, button {
+      color: #ddd;
+      text-decoration: none;
+      background: none;
+      border: 0;
+      font-size: 13px;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    a:hover, button:hover { color: white; }
+
+    .logo {
+      font-size: 20px;
+      letter-spacing: 4px;
+      font-weight: bold;
+      color: white;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 100px 25px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(42px, 9vw, 85px);
+      letter-spacing: 8px;
+      margin-bottom: 20px;
+    }
+
+    .intro {
+      color: #888;
+      letter-spacing: 2px;
+      line-height: 1.8;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .categories {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+
+    .categories button, .destination {
+      border: 1px solid #444;
+      padding: 16px 25px;
+      margin: 5px;
+    }
+
+    .categories button:hover, .destination:hover {
+      background: #222;
+    }
+
+    #destinationPanel {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      height: 100%;
+      background: #111;
+      border-left: 1px solid #333;
+      padding: 35px 25px;
+      transition: right .35s ease;
+      z-index: 10;
+    }
+
+    #destinationPanel.open { right: 0; }
+
+    #destinationPanel h2 {
+      letter-spacing: 3px;
+      margin: 45px 0 25px;
+    }
+
+    #destinationPanel button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 20px 5px;
+      border-bottom: 1px solid #333;
+    }
+
+    .close {
+      float: right;
+      font-size: 22px;
+    }
+
+    footer {
+      text-align: center;
+      color: #555;
+      padding: 30px;
+      border-top: 1px solid #222;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 20px; }
+      nav { gap: 12px; }
+      a, button { font-size: 11px; }
+      main { padding-top: 75px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#" onclick="showSection('gagnant')">GAGNANT</a>
+    <a href="#" onclick="showSection('acteurs')">ACTEURS</a>
+    <a href="#" onclick="showSection('archive')">ARCHIVE</a>
+  </nav>
+
+  <div class="logo">VUP2.0</div>
+
+  <nav>
+    <a href="#" onclick="showSection('home')">HOME</a>
+    <button onclick="toggleDestinations()">DESTINATION</button>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="section active">
+    <h1>VUP2.0</h1>
+    <p class="intro">
+      UN UNIVERS VIRTUEL.<br>
+      UN ESPACE PRIVÉ. UNE AUTRE DIMENSION.
+    </p>
+  </section>
+
+  <section id="gagnant" class="section">
+    <h1>GAGNANT</h1>
+    <p class="intro">LE MEILLEUR DE LA SEMAINE</p>
+  </section>
+
+  <section id="acteurs" class="section">
+    <h1>ACTEURS</h1>
+    <div class="categories">
+      <button onclick="chooseCategory('CAMERON')">CAMERON</button>
+      <button onclick="chooseCategory('JOHANLEGR')">JOHANLEGR</button>
+      <button onclick="chooseCategory('PUBLIC')">PUBLIC</button>
+    </div>
+    <p id="categoryName" class="intro"></p>
+  </section>
+
+  <section id="archive" class="section">
+    <h1>ARCHIVE</h1>
+    <p class="intro">LES SOUVENIRS DE VUP2.0</p>
+  </section>
+
+  <section id="nilles" class="section">
+    <h1>NILLE'S H</h1>
+  </section>
+
+  <section id="recycling" class="section">
+    <h1>S RECYCLING</h1>
+  </section>
+</main>
+
+<div id="destinationPanel">
+  <button class="close" onclick="toggleDestinations()">✕</button>
+  <h2>DESTINATION</h2>
+  <button onclick="showSection('nilles');toggleDestinations()">NILLE'S H</button>
+  <button onclick="showSection('recycling');toggleDestinations()">S RECYCLING</button>
+</div>
+
+<footer>VUP2.0 — VIRTUAL WORLD</footer>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(section => {
+      section.classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+  }
+
+  function toggleDestinations() {
+    document.getElementById('destinationPanel').classList.toggle('open');
+  }
+
+  function chooseCategory(name) {
+    document.getElementById('categoryName').textContent = name;
+  }
+</script>
+
+</body>
+</html>
