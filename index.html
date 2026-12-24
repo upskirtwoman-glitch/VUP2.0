@@ -215,7 +215,30 @@ verifierAdmin();
   <button onclick="showSection('recycling');toggleDestinations()">S RECYCLING</button>
 </div>
 
-<footer>VUP2.0 — VIRTUAL WORLD</footer>
+<div id="adminPanel" style="display:none; padding:20px; background:#111; color:white;">
+  <h2>ADMINISTRATION VUP2.0</h2>
+
+  <input id="videoTitle" type="text" placeholder="Titre de la vidéo">
+
+  <select id="videoActor">
+    <option value="CAMERON">CAMERON</option>
+    <option value="JOHANLEGR">JOHANLEGR</option>
+    <option value="PUBLIC">PUBLIC</option>
+  </select>
+
+  <select id="videoDestination">
+    <option value="NILLE'S H">NILLE'S H</option>
+    <option value="S RECYCLING">S RECYCLING</option>
+  </select>
+
+  <input id="posterUrl" type="url" placeholder="Lien de l'affiche">
+  <input id="transferUrl" type="url" placeholder="Lien TransferNow">
+  <input id="rapidUrl" type="url" placeholder="Lien RapidSeedbox">
+
+  <button onclick="ajouterVideo()">ENREGISTRER LA VIDÉO</button>
+  <p id="adminMessage"></p>
+</div>
+  <footer>VUP2.0 — VIRTUAL WORLD</footer>
 
 <script>
   function showSection(id) {
