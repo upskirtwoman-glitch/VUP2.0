@@ -316,6 +316,33 @@ async function verifierAdmin() {
 function ouvrirAdmin() {
   document.getElementById("adminPanel").style.display = "block";
 }
+  async function ajouterVideo() {
+  const title = document.getElementById("videoTitle").value;
+  const actor = document.getElementById("videoActor").value;
+  const destination = document.getElementById("videoDestination").value;
+  const poster = document.getElementById("posterUrl").value;
+  const transfer = document.getElementById("transferUrl").value;
+  const rapid = document.getElementById("rapidUrl").value;
+
+  const { error } = await supabaseClient
+    .from("videos")
+    .insert([{
+      title: title,
+      actor_category: actor,
+      destination: destination,
+      poster_url: poster,
+      transfernow_url: transfer,
+      rapidseedbox_url: rapid
+    }]);
+
+  if (error) {
+    document.getElementById("adminMessage").textContent =
+      "Erreur : " + error.message;
+  } else {
+    document.getElementById("adminMessage").textContent =
+      "Vidéo enregistrée avec succès !";
+  }
+}
 verifierAdmin();
 </script>
 </body>
