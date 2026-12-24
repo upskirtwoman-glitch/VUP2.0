@@ -246,5 +246,25 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 </script>
+  <div id="adminZone" style="display:none;">
+  <button onclick="ouvrirAdmin()">ADMIN</button>
+</div>
+
+<script>
+async function verifierAdmin() {
+  const { data } = await supabaseClient.auth.getUser();
+
+  if (data.user &&
+      data.user.app_metadata?.role === "admin") {
+    document.getElementById("adminZone").style.display = "block";
+  }
+}
+
+function ouvrirAdmin() {
+  alert("Espace administrateur VUP2.0");
+}
+
+verifierAdmin();
+</script>
 </body>
 </html>
