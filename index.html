@@ -254,10 +254,56 @@ verifierAdmin();
     document.getElementById('destinationPanel').classList.toggle('open');
   }
 
-  function chooseCategory(name) {
-    document.getElementById('categoryName').textContent = name;
+async function chooseCategory(name) {
+  document.getElementById('categoryName').textContent = name;
+
+  const { data, error } = await supabaseClient
+    .from('videos')
+    .select('id, title, poster_url, transfernow_url, rapidseedbox_url')
+    .eq('actor_category', name)
+    .order('created_at', { ascending: false });
+
+  const zone = document.getElementById('categoryVideos');
+
+  if (error) {
+    zone.textContent = "Impossible de charger les vidéos.";
+    return;
   }
-</script>
+
+  zone.innerHTML = '';
+
+  data.forEach(video => {
+    const carte = document.createElement('div');
+    carte.style.margin = '15px';
+    carte.style.padding = '12px';
+    carte.style.background = '#111';
+    carte.style.color = 'white';
+
+    if (video.poster_url) {
+      const image = document.createElement('img');
+      image.src = video.poster_url;
+      image.alt = video.title;
+      image.style.width = '100%';
+      image.style.maxWidth = '260px';
+      carte.appendChild(image);
+    }
+
+    const titre = document.createElement('h3');
+    titre.textContent = video.title;
+    carte.appendChild(titre);
+
+    if (video.transfernow_url || video.rapidseedbox_url) {
+      const lien = document.createElement('a');
+      lien.href = video.transfernow_url || video.rapidseedbox_url;
+      lien.textContent = 'LANCER LA VIDÉO';
+      lien.target = '_blank';
+      lien.rel = 'noopener noreferrer';
+      carte.appendChild(lien);
+    }
+
+    zone.appendChild(carte);
+  });
+}</script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
