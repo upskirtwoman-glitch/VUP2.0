@@ -246,6 +246,13 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 </script>
+  <div id="loginZone">
+  <h2>CONNEXION VUP2.0</h2>
+  <input id="emailLogin" type="email" placeholder="Adresse e-mail">
+  <input id="passwordLogin" type="password" placeholder="Mot de passe">
+  <button onclick="connecterAdmin()">SE CONNECTER</button>
+  <p id="loginMessage"></p>
+</div>
   <div id="adminZone" style="display:none;">
   <button onclick="ouvrirAdmin()">ADMIN</button>
 </div>
