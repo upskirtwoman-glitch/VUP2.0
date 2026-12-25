@@ -450,6 +450,39 @@ verifierAdmin();
 }
 
 afficherVideos();
+  function ouvrirAccesAbonne() {
+  const formulaire = document.getElementById("visitorLogin");
+  formulaire.style.display =
+    formulaire.style.display === "none" ? "block" : "none";
+}
+
+async function connecterVisiteur() {
+  const email = document.getElementById("visitorEmail").value;
+  const password = document.getElementById("visitorPassword").value;
+  const message = document.getElementById("visitorMessage");
+
+  message.textContent = "Connexion en cours...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "E-mail ou mot de passe incorrect.";
+    return;
+  }
+
+  if (data.user.app_metadata?.role !== "visitor") {
+    await supabaseClient.auth.signOut();
+    message.textContent = "Ce compte n'est pas un compte abonné.";
+    return;
+  }
+
+  document.getElementById("visitorLogin").style.display = "none";
+  message.textContent = "";
+  await afficherVideos();
+}
 </script>
 </body>
 </html>
