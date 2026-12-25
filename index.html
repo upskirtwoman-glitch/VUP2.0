@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -35,11 +36,42 @@
     #visitorLogin, #loginZone, #adminPanel { margin: 20px auto; max-width: 350px; padding: 20px; background: #111; border: 1px solid #333; }
     input, select { display: block; width: 100%; margin: 10px 0; padding: 12px; background: #080808; color: white; border: 1px solid #444; }
     #visitorLogin button, #loginZone button, #adminPanel button { border: 1px solid #777; padding: 12px 18px; margin-top: 8px; }
+
+    /* COMPTEUR DE VISITEURS */
+    .visitor-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 20px auto 30px;
+      max-width: 800px;
+    }
+    .visitor-stat {
+      background: #111;
+      border: 1px solid #333;
+      padding: 18px 10px;
+      text-align: center;
+      color: #eee;
+    }
+    .visitor-stat strong {
+      display: block;
+      color: #ddd;
+      font-size: 28px;
+      margin-bottom: 5px;
+    }
+    .visitor-stat span {
+      font-size: 12px;
+      color: #888;
+      letter-spacing: 1px;
+    }
+
     @media (max-width: 600px) {
       header { padding: 20px; }
       nav { gap: 12px; }
       a, button { font-size: 11px; }
       main { padding-top: 75px; }
+      .visitor-stats { gap: 8px; }
+      .visitor-stat strong { font-size: 21px; }
+      .visitor-stat span { font-size: 10px; }
     }
   </style>
 </head>
@@ -70,6 +102,22 @@
     <div id="videoList" class="video-grid"></div>
     <h1>VUP2.0</h1>
     <p class="intro">UN UNIVERS VIRTUEL.<br>UN ESPACE PRIVÉ. UNE AUTRE DIMENSION.</p>
+
+    <!-- COMPTEUR DE VISITEURS -->
+    <div class="visitor-stats">
+      <div class="visitor-stat">
+        <strong id="visitors-today">—</strong>
+        <span>Visiteurs aujourd'hui</span>
+      </div>
+      <div class="visitor-stat">
+        <strong id="visitors-week">—</strong>
+        <span>Visiteurs sur 7 jours</span>
+      </div>
+      <div class="visitor-stat">
+        <strong id="visitors-total">—</strong>
+        <span>Visiteurs cette année</span>
+      </div>
+    </div>
   </section>
 
   <section id="gagnant" class="section">
@@ -143,6 +191,66 @@
 const SUPABASE_URL = "https://oerhwykhvzrzqakazijm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xJKpxglfv1lqqCj3vZk4kg_dXUukcBl";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* COMPTEUR DE VISITEURS */
+function getVisitorId() {
+  let visitorId = localStorage.getItem('vup_visitor_id');
+
+  if (!visitorId) {
+    if (window.crypto && crypto.randomUUID) {
+      visitorId = crypto.randomUUID();
+    } else {
+      visitorId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    localStorage.setItem('vup_visitor_id', visitorId);
+  }
+
+  return visitorId;
+}
+
+async function loadVisitorStats() {
+  const { data, error } = await supabaseClient.rpc('get_site_visitor_stats');
+
+  if (error) {
+    console.error('Erreur compteur visiteurs :', error.message);
+    return;
+  }
+
+  const stats = data && data[0];
+  if (!stats) return;
+
+  document.getElementById('visitors-today').textContent =
+    Number(stats.today).toLocaleString('fr-FR');
+
+  document.getElementById('visitors-week').textContent =
+    Number(stats.last_7_days).toLocaleString('fr-FR');
+
+  document.getElementById('visitors-total').textContent =
+    Number(stats.total).toLocaleString('fr-FR');
+}
+
+async function registerVisitor() {
+  try {
+    const visitorId = getVisitorId();
+
+    const { error } = await supabaseClient.rpc('register_site_visit', {
+      p_visitor_id: visitorId
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    await loadVisitorStats();
+  } catch (error) {
+    console.error('Impossible d’enregistrer la visite :', error.message);
+  }
+}
 
 function showSection(id) {
   document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
@@ -388,6 +496,7 @@ async function ajouterVideo() {
 }
 
 verifierAdmin();
+registerVisitor();
 </script>
 </body>
 </html>
