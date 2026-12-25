@@ -88,15 +88,21 @@
   <section id="archive" class="section">
     <h1>ARCHIVE</h1><p class="intro">LES SOUVENIRS DE VUP2.0</p>
   </section>
-  <section id="nilles" class="section"><h1>NILLE'S H</h1></section>
-  <section id="recycling" class="section"><h1>S RECYCLING</h1></section>
+  <section id="nilles" class="section">
+    <h1>NILLE'S H</h1>
+    <div id="nillesVideos" class="video-grid"></div>
+  </section>
+  <section id="recycling" class="section">
+    <h1>S RECYCLING</h1>
+    <div id="recyclingVideos" class="video-grid"></div>
+  </section>
 </main>
 
 <div id="destinationPanel">
   <button class="close" onclick="toggleDestinations()">✕</button>
   <h2>DESTINATION</h2>
-  <button onclick="showSection('nilles');toggleDestinations()">NILLE'S H</button>
-  <button onclick="showSection('recycling');toggleDestinations()">S RECYCLING</button>
+  <button onclick="ouvrirDestination(&quot;NILLE'S H&quot;, 'nillesVideos', 'nilles'); toggleDestinations()">NILLE'S H</button>
+  <button onclick="ouvrirDestination('S RECYCLING', 'recyclingVideos', 'recycling'); toggleDestinations()">S RECYCLING</button>
 </div>
 
 <div id="loginZone">
@@ -241,6 +247,42 @@ async function afficherVideos() {
     return;
   }
   (data || []).forEach(video => creerCarteVideo(video, zone));
+}
+
+async function ouvrirDestination(destination, zoneId, sectionId) {
+  const zone = document.getElementById(zoneId);
+  zone.innerHTML = '';
+
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  const role = userData.user?.app_metadata?.role;
+
+  if (userError || !userData.user || !['visitor', 'admin'].includes(role)) {
+    zone.textContent = 'Connecte-toi avec ACCÈS ABONNÉ pour voir les vidéos.';
+    showSection('home');
+    const formulaire = document.getElementById('visitorLogin');
+    formulaire.style.display = 'block';
+    return;
+  }
+
+  showSection(sectionId);
+  zone.textContent = 'Chargement des vidéos…';
+
+  const { data, error } = await supabaseClient
+    .from('videos')
+    .select('id, title, poster_url, transfernow_url, rapidseedbox_url')
+    .eq('destination', destination)
+    .order('created_at', { ascending: false });
+
+  zone.innerHTML = '';
+  if (error) {
+    zone.textContent = 'Impossible de charger les vidéos : ' + error.message;
+    return;
+  }
+  if (!data || data.length === 0) {
+    zone.textContent = 'Aucune vidéo pour cette destination pour le moment.';
+    return;
+  }
+  data.forEach(video => creerCarteVideo(video, zone));
 }
 
 async function chooseCategory(name) {
