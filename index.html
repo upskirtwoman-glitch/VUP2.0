@@ -6,126 +6,35 @@
   <title>VUP2.0</title>
   <style>
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #050505;
-      color: #eee;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 25px 6%;
-      border-bottom: 1px solid #222;
-      position: relative;
-    }
-
+    body { margin: 0; background: #050505; color: #eee; font-family: Arial, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 25px 6%; border-bottom: 1px solid #222; position: relative; }
     nav { display: flex; gap: 22px; flex-wrap: wrap; }
-
-    a, button {
-      color: #ddd;
-      text-decoration: none;
-      background: none;
-      border: 0;
-      font-size: 13px;
-      letter-spacing: 1px;
-      cursor: pointer;
-    }
-
+    a, button { color: #ddd; text-decoration: none; background: none; border: 0; font-size: 13px; letter-spacing: 1px; cursor: pointer; }
     a:hover, button:hover { color: white; }
-
-    .logo {
-      font-size: 20px;
-      letter-spacing: 4px;
-      font-weight: bold;
-      color: white;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 100px 25px;
-      text-align: center;
-    }
-
-    h1 {
-      font-size: clamp(42px, 9vw, 85px);
-      letter-spacing: 8px;
-      margin-bottom: 20px;
-    }
-
-    .intro {
-      color: #888;
-      letter-spacing: 2px;
-      line-height: 1.8;
-    }
-
+    .logo { font-size: 20px; letter-spacing: 4px; font-weight: bold; color: white; }
+    main { max-width: 1100px; margin: auto; padding: 100px 25px; text-align: center; }
+    h1 { font-size: clamp(42px, 9vw, 85px); letter-spacing: 8px; margin-bottom: 20px; }
+    .intro { color: #888; letter-spacing: 2px; line-height: 1.8; }
     .section { display: none; }
     .section.active { display: block; }
-
-    .categories {
-      display: flex;
-      justify-content: center;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-top: 40px;
-    }
-
-    .categories button, .destination {
-      border: 1px solid #444;
-      padding: 16px 25px;
-      margin: 5px;
-    }
-
-    .categories button:hover, .destination:hover {
-      background: #222;
-    }
-
-    #destinationPanel {
-      position: fixed;
-      top: 0;
-      right: -320px;
-      width: 300px;
-      height: 100%;
-      background: #111;
-      border-left: 1px solid #333;
-      padding: 35px 25px;
-      transition: right .35s ease;
-      z-index: 10;
-    }
-
+    .categories { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 40px; }
+    .categories button, .destination { border: 1px solid #444; padding: 16px 25px; margin: 5px; }
+    .categories button:hover, .destination:hover { background: #222; }
+    #destinationPanel { position: fixed; top: 0; right: -320px; width: 300px; height: 100%; background: #111; border-left: 1px solid #333; padding: 35px 25px; transition: right .35s ease; z-index: 10; }
     #destinationPanel.open { right: 0; }
-
-    #destinationPanel h2 {
-      letter-spacing: 3px;
-      margin: 45px 0 25px;
-    }
-
-    #destinationPanel button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 20px 5px;
-      border-bottom: 1px solid #333;
-    }
-
-    .close {
-      float: right;
-      font-size: 22px;
-    }
-
-    footer {
-      text-align: center;
-      color: #555;
-      padding: 30px;
-      border-top: 1px solid #222;
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
-
+    #destinationPanel h2 { letter-spacing: 3px; margin: 45px 0 25px; }
+    #destinationPanel button { display: block; width: 100%; text-align: left; padding: 20px 5px; border-bottom: 1px solid #333; }
+    .close { float: right; font-size: 22px; }
+    footer { text-align: center; color: #555; padding: 30px; border-top: 1px solid #222; font-size: 11px; letter-spacing: 2px; }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .video-card { margin: 0; padding: 14px; background: #111; color: white; border: 1px solid #292929; }
+    .video-card img { width: 100%; max-width: 260px; object-fit: cover; }
+    .video-card h3 { font-size: 16px; }
+    .vote-button { border: 1px solid #777; padding: 10px 20px; margin-top: 10px; }
+    .vote-button:disabled { opacity: .5; cursor: wait; }
+    #visitorLogin, #loginZone, #adminPanel { margin: 20px auto; max-width: 350px; padding: 20px; background: #111; border: 1px solid #333; }
+    input, select { display: block; width: 100%; margin: 10px 0; padding: 12px; background: #080808; color: white; border: 1px solid #444; }
+    #visitorLogin button, #loginZone button, #adminPanel button { border: 1px solid #777; padding: 12px 18px; margin-top: 8px; }
     @media (max-width: 600px) {
       header { padding: 20px; }
       nav { gap: 12px; }
@@ -135,64 +44,37 @@
   </style>
 </head>
 <body>
-<div id="adminZone" style="display:none;">
-  <button onclick="ouvrirAdmin()">ADMIN</button>
-</div>
-
-<script>
-async function verifierAdmin() {
-  const { data } = await supabaseClient.auth.getUser();
-
-  if (data.user &&
-      data.user.app_metadata?.role === "admin") {
-    document.getElementById("adminZone").style.display = "block";
-  }
-}
-
-function ouvrirAdmin() {
-  alert("Espace administrateur VUP2.0");
-}
-
-verifierAdmin();
-</script>
 <header>
   <nav>
-    <a href="#" onclick="showSection('gagnant')">GAGNANT</a>
-    <a href="#" onclick="showSection('acteurs')">ACTEURS</a>
-    <a href="#" onclick="showSection('archive')">ARCHIVE</a>
+    <a href="#" onclick="showSection('gagnant'); return false;">GAGNANT</a>
+    <a href="#" onclick="showSection('acteurs'); return false;">ACTEURS</a>
+    <a href="#" onclick="showSection('archive'); return false;">ARCHIVE</a>
   </nav>
-
   <div class="logo">VUP2.0</div>
-
   <nav>
-   <a href="#" onclick="ouvrirAccesAbonne()">ACCÈS ABONNÉ</a>
-<a href="#" onclick="showSection('home')">HOME</a>
+    <a href="#" onclick="ouvrirAccesAbonne(); return false;">ACCÈS ABONNÉ</a>
+    <a href="#" onclick="showSection('home'); return false;">HOME</a>
     <button onclick="toggleDestinations()">DESTINATION</button>
   </nav>
 </header>
 
 <main>
   <section id="home" class="section active">
-    <div id="videoList" class="video-grid"></div>
     <div id="visitorLogin" style="display:none; margin:20px auto; max-width:350px;">
-  <h2>ACCÈS ABONNÉ</h2>
-  <input id="visitorEmail" type="email" placeholder="Adresse e-mail">
-  <input id="visitorPassword" type="password" placeholder="Mot de passe">
-  <button onclick="connecterVisiteur()">SE CONNECTER</button>
-  <p id="visitorMessage"></p>
-</div>
+      <h2>ACCÈS ABONNÉ</h2>
+      <input id="visitorEmail" type="email" placeholder="Adresse e-mail" autocomplete="username">
+      <input id="visitorPassword" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      <button onclick="connecterVisiteur()">SE CONNECTER</button>
+      <p id="visitorMessage"></p>
+    </div>
+    <div id="videoList" class="video-grid"></div>
     <h1>VUP2.0</h1>
-    <p class="intro">
-      UN UNIVERS VIRTUEL.<br>
-      UN ESPACE PRIVÉ. UNE AUTRE DIMENSION.
-    </p>
+    <p class="intro">UN UNIVERS VIRTUEL.<br>UN ESPACE PRIVÉ. UNE AUTRE DIMENSION.</p>
   </section>
 
   <section id="gagnant" class="section">
-    <h1>GAGNANT</h1>
-    <p class="intro">LE MEILLEUR DE LA SEMAINE</p>
+    <h1>GAGNANT</h1><p class="intro">LE MEILLEUR DE LA SEMAINE</p>
   </section>
-
   <section id="acteurs" class="section">
     <h1>ACTEURS</h1>
     <div class="categories">
@@ -203,19 +85,11 @@ verifierAdmin();
     <p id="categoryName" class="intro"></p>
     <div id="categoryVideos" class="video-grid"></div>
   </section>
-
   <section id="archive" class="section">
-    <h1>ARCHIVE</h1>
-    <p class="intro">LES SOUVENIRS DE VUP2.0</p>
+    <h1>ARCHIVE</h1><p class="intro">LES SOUVENIRS DE VUP2.0</p>
   </section>
-
-  <section id="nilles" class="section">
-    <h1>NILLE'S H</h1>
-  </section>
-
-  <section id="recycling" class="section">
-    <h1>S RECYCLING</h1>
-  </section>
+  <section id="nilles" class="section"><h1>NILLE'S H</h1></section>
+  <section id="recycling" class="section"><h1>S RECYCLING</h1></section>
 </main>
 
 <div id="destinationPanel">
@@ -225,310 +99,253 @@ verifierAdmin();
   <button onclick="showSection('recycling');toggleDestinations()">S RECYCLING</button>
 </div>
 
-<div id="adminPanel" style="display:none; padding:20px; background:#111; color:white;">
+<div id="loginZone">
+  <h2>CONNEXION VUP2.0</h2>
+  <input id="emailLogin" type="email" placeholder="Adresse e-mail" autocomplete="username">
+  <input id="passwordLogin" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <button onclick="connecterAdmin()">SE CONNECTER</button>
+  <p id="loginMessage"></p>
+</div>
+
+<div id="adminZone" style="display:none; text-align:center;">
+  <button onclick="ouvrirAdmin()">ADMIN</button>
+</div>
+
+<div id="adminPanel" style="display:none;">
   <h2>ADMINISTRATION VUP2.0</h2>
-
   <input id="videoTitle" type="text" placeholder="Titre de la vidéo">
-
   <select id="videoActor">
     <option value="CAMERON">CAMERON</option>
     <option value="JOHANLEGR">JOHANLEGR</option>
     <option value="PUBLIC">PUBLIC</option>
   </select>
-
   <select id="videoDestination">
     <option value="NILLE'S H">NILLE'S H</option>
     <option value="S RECYCLING">S RECYCLING</option>
   </select>
-
   <input id="posterUrl" type="url" placeholder="Lien de l'affiche">
   <input id="transferUrl" type="url" placeholder="Lien TransferNow">
   <input id="rapidUrl" type="url" placeholder="Lien RapidSeedbox">
-
   <button onclick="ajouterVideo()">ENREGISTRER LA VIDÉO</button>
   <p id="adminMessage"></p>
 </div>
-  <footer>VUP2.0 — VIRTUAL WORLD</footer>
 
+<footer>VUP2.0 — VIRTUAL WORLD</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  function showSection(id) {
-    document.querySelectorAll('.section').forEach(section => {
-      section.classList.remove('active');
-    });
-    document.getElementById(id).classList.add('active');
+const SUPABASE_URL = "https://oerhwykhvzrzqakazijm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xJKpxglfv1lqqCj3vZk4kg_dXUukcBl";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function toggleDestinations() {
+  document.getElementById('destinationPanel').classList.toggle('open');
+}
+function ouvrirAccesAbonne() {
+  showSection('home');
+  const formulaire = document.getElementById('visitorLogin');
+  formulaire.style.display = formulaire.style.display === 'none' ? 'block' : 'none';
+}
+function ouvrirAdmin() {
+  document.getElementById('adminPanel').style.display = 'block';
+}
+
+function creerCarteVideo(video, zone) {
+  const carte = document.createElement('div');
+  carte.className = 'video-card';
+
+  if (video.poster_url) {
+    const image = document.createElement('img');
+    image.src = video.poster_url;
+    image.alt = video.title || 'Affiche vidéo';
+    carte.appendChild(image);
   }
 
-  function toggleDestinations() {
-    document.getElementById('destinationPanel').classList.toggle('open');
+  const titre = document.createElement('h3');
+  titre.textContent = video.title;
+  carte.appendChild(titre);
+
+  const videoUrl = video.transfernow_url || video.rapidseedbox_url;
+  if (videoUrl) {
+    const lien = document.createElement('a');
+    lien.href = videoUrl;
+    lien.textContent = 'LANCER LA VIDÉO';
+    lien.target = '_blank';
+    lien.rel = 'noopener noreferrer';
+    lien.style.color = 'white';
+    carte.appendChild(lien);
   }
+
+  const compteur = document.createElement('p');
+  compteur.textContent = 'Votes : …';
+  carte.appendChild(compteur);
+
+  const bouton = document.createElement('button');
+  bouton.className = 'vote-button';
+  bouton.textContent = 'VOTER';
+  bouton.onclick = async () => {
+    bouton.disabled = true;
+    const { data: sessionData } = await supabaseClient.auth.getUser();
+    const role = sessionData.user?.app_metadata?.role;
+    if (!sessionData.user || !['visitor', 'admin'].includes(role)) {
+      alert('Connecte-toi avec ton accès abonné pour voter.');
+      bouton.disabled = false;
+      return;
+    }
+
+    let token = localStorage.getItem('vup_vote_token');
+    if (!token) {
+      token = crypto.randomUUID() + crypto.randomUUID();
+      localStorage.setItem('vup_vote_token', token);
+    }
+
+    const { error: voteError } = await supabaseClient.rpc('cast_video_vote', {
+      p_video_id: video.id,
+      p_voter_token: token
+    });
+    if (voteError) {
+      alert('Vote impossible : ' + voteError.message);
+      bouton.disabled = false;
+      return;
+    }
+
+    const { data: count, error: countError } = await supabaseClient.rpc(
+      'get_video_vote_count', { p_video_id: video.id }
+    );
+    compteur.textContent = countError ? 'Votes : indisponible' : 'Votes : ' + count;
+    bouton.disabled = false;
+  };
+  carte.appendChild(bouton);
+  zone.appendChild(carte);
+
+  supabaseClient.rpc('get_video_vote_count', { p_video_id: video.id })
+    .then(({ data, error }) => {
+      compteur.textContent = error ? 'Votes : indisponible' : 'Votes : ' + data;
+    });
+}
+
+async function afficherVideos() {
+  const zone = document.getElementById('videoList');
+  zone.innerHTML = '';
+  const { data, error } = await supabaseClient
+    .from('videos')
+    .select('id, title, poster_url, transfernow_url, rapidseedbox_url')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    zone.textContent = 'Impossible de charger les vidéos : ' + error.message;
+    return;
+  }
+  (data || []).forEach(video => creerCarteVideo(video, zone));
+}
 
 async function chooseCategory(name) {
-  document.getElementById('categoryName').textContent = name;
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const role = userData.user?.app_metadata?.role;
+  const zone = document.getElementById('categoryVideos');
+  if (!userData.user || !['visitor', 'admin'].includes(role)) {
+    zone.textContent = 'Connecte-toi avec ACCÈS ABONNÉ pour voir les vidéos.';
+    showSection('home');
+    ouvrirAccesAbonne();
+    return;
+  }
 
+  document.getElementById('categoryName').textContent = name;
+  zone.innerHTML = '';
   const { data, error } = await supabaseClient
     .from('videos')
     .select('id, title, poster_url, transfernow_url, rapidseedbox_url')
     .eq('actor_category', name)
     .order('created_at', { ascending: false });
 
-  const zone = document.getElementById('categoryVideos');
-
   if (error) {
-    zone.textContent = "Impossible de charger les vidéos.";
+    zone.textContent = 'Impossible de charger les vidéos : ' + error.message;
     return;
   }
-
-  zone.innerHTML = '';
-
-  data.forEach(video => {
-    const carte = document.createElement('div');
-    carte.style.margin = '15px';
-    carte.style.padding = '12px';
-    carte.style.background = '#111';
-    carte.style.color = 'white';
-
-    if (video.poster_url) {
-      const image = document.createElement('img');
-      image.src = video.poster_url;
-      image.alt = video.title;
-      image.style.width = '100%';
-      image.style.maxWidth = '260px';
-      carte.appendChild(image);
-    }
-
-    const titre = document.createElement('h3');
-    titre.textContent = video.title;
-    carte.appendChild(titre);
-
-    if (video.transfernow_url || video.rapidseedbox_url) {
-      const lien = document.createElement('a');
-      lien.href = video.transfernow_url || video.rapidseedbox_url;
-      lien.textContent = 'LANCER LA VIDÉO';
-      lien.target = '_blank';
-      lien.rel = 'noopener noreferrer';
-      carte.appendChild(lien);
-    }
-
-    zone.appendChild(carte);
-  });
-}</script>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://oerhwykhvzrzqakazijm.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_xJKpxglfv1lqqCj3vZk4kg_dXUukcBl";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-  <div id="loginZone">
-  <h2>CONNEXION VUP2.0</h2>
-  <input id="emailLogin" type="email" placeholder="Adresse e-mail">
-  <input id="passwordLogin" type="password" placeholder="Mot de passe">
-  <button onclick="connecterAdmin()">SE CONNECTER</button>
-  <p id="loginMessage"></p>
-</div>
-  <div id="adminZone" style="display:none;">
-  <button onclick="ouvrirAdmin()">ADMIN</button>
-</div>
-
-<script>
-  async function connecterAdmin() {
-  const email = document.getElementById("emailLogin").value;
-  const password = document.getElementById("passwordLogin").value;
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    document.getElementById("loginMessage").textContent = "Identifiants incorrects.";
-    return;
-  }
-
-  if (data.user.app_metadata?.role === "admin") {
-    document.getElementById("loginZone").style.display = "none";
-    document.getElementById("adminZone").style.display = "block";
-    document.getElementById("loginMessage").textContent = "";
-  } else {
-    await supabaseClient.auth.signOut();
-    document.getElementById("loginMessage").textContent = "Accès réservé à l'administrateur.";
-  }
-}
-async function verifierAdmin() {
-  const { data } = await supabaseClient.auth.getUser();
-
-  if (data.user &&
-      data.user.app_metadata?.role === "admin") {
-    document.getElementById("adminZone").style.display = "block";
-  }
-}
-
-function ouvrirAdmin() {
-  document.getElementById("adminPanel").style.display = "block";
-}
-  async function ajouterVideo() {
-  const title = document.getElementById("videoTitle").value;
-  const actor = document.getElementById("videoActor").value;
-  const destination = document.getElementById("videoDestination").value;
-  const poster = document.getElementById("posterUrl").value;
-  const transfer = document.getElementById("transferUrl").value;
-  const rapid = document.getElementById("rapidUrl").value;
-
-  const { error } = await supabaseClient
-    .from("videos")
-    .insert([{
-      title: title,
-      actor_category: actor,
-      destination: destination,
-      poster_url: poster,
-      transfernow_url: transfer,
-      rapidseedbox_url: rapid
-    }]);
-
-  if (error) {
-    document.getElementById("adminMessage").textContent =
-      "Erreur : " + error.message;
-  } else {
-    document.getElementById("adminMessage").textContent =
-      "Vidéo enregistrée avec succès !";
-  }
-}
-verifierAdmin();
-  async function afficherVideos() {
-  const { data, error } = await supabaseClient
-    .from("videos")
-    .select("id, title, poster_url, transfernow_url, rapidseedbox_url")
-    .order("created_at", { ascending: false });
-
-  const zone = document.getElementById("videoList");
-
-  if (error) {
-    zone.textContent = "Impossible de charger les vidéos.";
-    return;
-  }
-
-  zone.innerHTML = "";
-
-  for (const video of data) {
-    const carte = document.createElement("div");
-    carte.style.margin = "15px";
-    carte.style.padding = "12px";
-    carte.style.background = "#111";
-    carte.style.color = "white";
-
-    if (video.poster_url) {
-      const image = document.createElement("img");
-      image.src = video.poster_url;
-      image.alt = video.title;
-      image.style.width = "100%";
-      image.style.maxWidth = "260px";
-      carte.appendChild(image);
-    }
-
-    const titre = document.createElement("h3");
-    titre.textContent = video.title;
-    carte.appendChild(titre);
-
-    if (video.transfernow_url || video.rapidseedbox_url) {
-      const lien = document.createElement("a");
-      lien.href = video.transfernow_url || video.rapidseedbox_url;
-      lien.textContent = "LANCER LA VIDÉO";
-      lien.target = "_blank";
-      lien.rel = "noopener noreferrer";
-      lien.style.color = "white";
-      carte.appendChild(lien);
-    }
-
-    const compteur = document.createElement("p");
-    const resultat = await supabaseClient.rpc(
-      "get_video_vote_count",
-      { p_video_id: video.id }
-    );
-
-    compteur.textContent = "Votes : " +
-      (resultat.error ? "indisponible" : resultat.data);
-    carte.appendChild(compteur);
-
-    const bouton = document.createElement("button");
-    bouton.textContent = "VOTER";
-    bouton.style.padding = "10px 20px";
-    bouton.style.marginTop = "10px";
-
-    bouton.onclick = async () => {
-      bouton.disabled = true;
-
-      let token = localStorage.getItem("vup_vote_token");
-
-      if (!token) {
-        token = crypto.randomUUID() + crypto.randomUUID();
-        localStorage.setItem("vup_vote_token", token);
-      }
-
-      const { data: vote, error: voteError } =
-        await supabaseClient.rpc("cast_video_vote", {
-          p_video_id: video.id,
-          p_voter_token: token
-        });
-
-      if (voteError) {
-        alert(voteError.message);
-        bouton.disabled = false;
-        return;
-      }
-
-      const nouveau = await supabaseClient.rpc(
-        "get_video_vote_count",
-        { p_video_id: video.id }
-      );
-
-      compteur.textContent = "Votes : " + nouveau.data;
-      bouton.disabled = false;
-    };
-
-    carte.appendChild(bouton);
-    zone.appendChild(carte);
-  }
-}
-
-  function ouvrirAccesAbonne() {
-  const formulaire = document.getElementById("visitorLogin");
-  formulaire.style.display =
-    formulaire.style.display === "none" ? "block" : "none";
+  (data || []).forEach(video => creerCarteVideo(video, zone));
+  showSection('acteurs');
 }
 
 async function connecterVisiteur() {
-  const email = document.getElementById("visitorEmail").value;
-  const password = document.getElementById("visitorPassword").value;
-  const message = document.getElementById("visitorMessage");
+  const email = document.getElementById('visitorEmail').value.trim();
+  const password = document.getElementById('visitorPassword').value;
+  const message = document.getElementById('visitorMessage');
+  message.textContent = 'Connexion en cours…';
 
-  message.textContent = "Connexion en cours...";
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) {
-    message.textContent = "E-mail ou mot de passe incorrect.";
+    message.textContent = 'E-mail ou mot de passe incorrect.';
     return;
   }
-
-  if (data.user.app_metadata?.role !== "visitor") {
+  if (data.user.app_metadata?.role !== 'visitor') {
     await supabaseClient.auth.signOut();
     message.textContent = "Ce compte n'est pas un compte abonné.";
     return;
   }
 
-  document.getElementById("visitorLogin").style.display = "none";
-  message.textContent = "";
-  
+  document.getElementById('visitorLogin').style.display = 'none';
+  message.textContent = '';
+  await afficherVideos();
 }
+
+async function connecterAdmin() {
+  const email = document.getElementById('emailLogin').value;
+  const password = document.getElementById('passwordLogin').value;
+  const message = document.getElementById('loginMessage');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) {
+    message.textContent = 'Identifiants incorrects.';
+    return;
+  }
+  if (data.user.app_metadata?.role === 'admin') {
+    document.getElementById('loginZone').style.display = 'none';
+    document.getElementById('adminZone').style.display = 'block';
+    message.textContent = '';
+    await afficherVideos();
+  } else {
+    await supabaseClient.auth.signOut();
+    message.textContent = "Accès réservé à l'administrateur.";
+  }
+}
+
+async function verifierAdmin() {
+  const { data } = await supabaseClient.auth.getUser();
+  const role = data.user?.app_metadata?.role;
+  if (role === 'admin') {
+    document.getElementById('adminZone').style.display = 'block';
+    document.getElementById('loginZone').style.display = 'none';
+  }
+  if (data.user && ['visitor', 'admin'].includes(role)) {
+    if (role === 'visitor') document.getElementById('visitorLogin').style.display = 'none';
+    await afficherVideos();
+  }
+}
+
+async function ajouterVideo() {
+  const title = document.getElementById('videoTitle').value;
+  const actor = document.getElementById('videoActor').value;
+  const destination = document.getElementById('videoDestination').value;
+  const poster = document.getElementById('posterUrl').value;
+  const transfer = document.getElementById('transferUrl').value;
+  const rapid = document.getElementById('rapidUrl').value;
+
+  const { error } = await supabaseClient.from('videos').insert([{
+    title, actor_category: actor, destination, poster_url: poster,
+    transfernow_url: transfer, rapidseedbox_url: rapid
+  }]);
+
+  document.getElementById('adminMessage').textContent = error
+    ? 'Erreur : ' + error.message
+    : 'Vidéo enregistrée avec succès !';
+  if (!error) await afficherVideos();
+}
+
+verifierAdmin();
 </script>
 </body>
 </html>
