@@ -415,7 +415,7 @@ verifierAdmin();
 
   zone.innerHTML = "";
 
-  data.forEach(video => {
+  for (const video of data) {
     const carte = document.createElement("div");
     carte.style.margin = "15px";
     carte.style.padding = "12px";
@@ -445,10 +445,56 @@ verifierAdmin();
       carte.appendChild(lien);
     }
 
-    zone.appendChild(carte);
-  });
-}
+    const compteur = document.createElement("p");
+    const resultat = await supabaseClient.rpc(
+      "get_video_vote_count",
+      { p_video_id: video.id }
+    );
 
+    compteur.textContent = "Votes : " +
+      (resultat.error ? "indisponible" : resultat.data);
+    carte.appendChild(compteur);
+
+    const bouton = document.createElement("button");
+    bouton.textContent = "VOTER";
+    bouton.style.padding = "10px 20px";
+    bouton.style.marginTop = "10px";
+
+    bouton.onclick = async () => {
+      bouton.disabled = true;
+
+      let token = localStorage.getItem("vup_vote_token");
+
+      if (!token) {
+        token = crypto.randomUUID() + crypto.randomUUID();
+        localStorage.setItem("vup_vote_token", token);
+      }
+
+      const { data: vote, error: voteError } =
+        await supabaseClient.rpc("cast_video_vote", {
+          p_video_id: video.id,
+          p_voter_token: token
+        });
+
+      if (voteError) {
+        alert(voteError.message);
+        bouton.disabled = false;
+        return;
+      }
+
+      const nouveau = await supabaseClient.rpc(
+        "get_video_vote_count",
+        { p_video_id: video.id }
+      );
+
+      compteur.textContent = "Votes : " + nouveau.data;
+      bouton.disabled = false;
+    };
+
+    carte.appendChild(bouton);
+    zone.appendChild(carte);
+  }
+}
 afficherVideos();
   function ouvrirAccesAbonne() {
   const formulaire = document.getElementById("visitorLogin");
