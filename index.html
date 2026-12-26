@@ -56,6 +56,9 @@
     .gallery-image-card { padding:12px; background:#111; border:1px solid #333; border-radius:12px; }
     .gallery-image-card p { margin:10px 0 0; color:#ddd; font-size:13px; }
     .gallery-empty { color:#888; border:1px dashed #444; padding:28px; border-radius:12px; }
+    .admin-image-tools { margin-top:28px; padding-top:20px; border-top:1px solid #444; }
+    .admin-image-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px; border-bottom:1px solid #333; text-align:left; }
+    .admin-image-row button { flex-shrink:0; border-color:#ff6ab7 !important; color:#ff9acb; }
     @media (max-width:650px) {
       .home-latest-grid { grid-template-columns:1fr; }
       .heart-menu-button { padding:18px 12px 15px; }
@@ -249,6 +252,16 @@
   <input id="rapidUrl" type="url" placeholder="Lien RapidSeedbox">
   <button onclick="ajouterVideo()">ENREGISTRER LA VIDÉO</button>
   <p id="adminMessage"></p>
+
+  <div class="admin-image-tools">
+    <h3>GESTION DES IMAGES</h3>
+    <p class="intro">Ajoute ici le lien direct d'une image hébergée sur Postimages.</p>
+    <input id="imageTitle" type="text" placeholder="Titre de l'image">
+    <input id="imageUrl" type="url" placeholder="Lien direct Postimages (https://i.postimg.cc/...)" required>
+    <button type="button" onclick="ajouterImage()">AJOUTER À LA GALERIE IMAGE</button>
+    <p id="imageAdminMessage" role="status"></p>
+    <div id="adminImageList"></div>
+  </div>
 </div>
 
 <footer>VUP2.0 — VIRTUAL WORLD</footer>
@@ -259,35 +272,26 @@ const SUPABASE_URL = "https://oerhwykhvzrzqakazijm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xJKpxglfv1lqqCj3vZk4kg_dXUukcBl";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/*
-  GALERIE POSTIMAGES :
-  Ajoute ici les liens DIRECTS des images hébergées sur Postimages
-  (exemple de format : https://i.postimg.cc/.../photo.jpg).
-  La première image du tableau est considérée comme la plus récente.
-*/
-const POSTIMAGES_IMAGES = [
-  // { title: 'Image récente', url: 'https://i.postimg.cc/xxxx/photo.jpg' }
-];
+/* GALERIE IMAGES : les images sont enregistrées dans la table Supabase "images". */
+let VUP_IMAGES = [];
 
-function renderPostimagesGallery() {
+function renderImages() {
   const gallery = document.getElementById('imageGallery');
   const latest = document.getElementById('homeLatestImage');
   if (!gallery || !latest) return;
   gallery.innerHTML = '';
   latest.innerHTML = '';
-
-  if (!POSTIMAGES_IMAGES.length) {
-    const empty = '<p class="gallery-empty">Aucune image ajoutée pour le moment. Ajoute les liens directs Postimages dans POSTIMAGES_IMAGES dans le script.</p>';
+  if (!VUP_IMAGES.length) {
+    const empty = '<p class="gallery-empty">Aucune image ajoutée pour le moment.</p>';
     latest.innerHTML = empty;
     gallery.innerHTML = empty;
     return;
   }
-
-  const first = POSTIMAGES_IMAGES[0];
+  const first = VUP_IMAGES[0];
   const latestCard = document.createElement('div');
   latestCard.className = 'home-image-card';
   const latestImg = document.createElement('img');
-  latestImg.src = first.url;
+  latestImg.src = first.image_url;
   latestImg.alt = first.title || 'Image récente VUP2.0';
   latestImg.loading = 'lazy';
   const latestTitle = document.createElement('p');
@@ -295,11 +299,11 @@ function renderPostimagesGallery() {
   latestCard.append(latestImg, latestTitle);
   latest.appendChild(latestCard);
 
-  POSTIMAGES_IMAGES.forEach(item => {
+  VUP_IMAGES.forEach(item => {
     const card = document.createElement('article');
     card.className = 'gallery-image-card';
     const img = document.createElement('img');
-    img.src = item.url;
+    img.src = item.image_url;
     img.alt = item.title || 'Image VUP2.0';
     img.loading = 'lazy';
     const title = document.createElement('p');
@@ -309,6 +313,73 @@ function renderPostimagesGallery() {
   });
 }
 
+async function chargerImages() {
+  const { data, error } = await supabaseClient
+    .from('images')
+    .select('id, title, image_url, created_at')
+    .order('created_at', { ascending: false });
+  if (error) {
+    console.error('Chargement des images :', error.message);
+    const message = 'Galerie image indisponible : vérifie la configuration de la table images dans Supabase.';
+    document.getElementById('imageGallery').textContent = message;
+    document.getElementById('homeLatestImage').textContent = message;
+    return;
+  }
+  VUP_IMAGES = data || [];
+  renderImages();
+  afficherGestionImages();
+}
+
+function afficherGestionImages() {
+  const zone = document.getElementById('adminImageList');
+  if (!zone) return;
+  zone.innerHTML = '';
+  if (!VUP_IMAGES.length) {
+    zone.textContent = 'Aucune image enregistrée.';
+    return;
+  }
+  VUP_IMAGES.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'admin-image-row';
+    const title = document.createElement('span');
+    title.textContent = item.title || item.image_url;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = 'SUPPRIMER';
+    del.onclick = () => supprimerImage(item.id);
+    row.append(title, del);
+    zone.appendChild(row);
+  });
+}
+
+async function ajouterImage() {
+  const title = document.getElementById('imageTitle').value.trim();
+  const url = document.getElementById('imageUrl').value.trim();
+  const message = document.getElementById('imageAdminMessage');
+  if (!url) { message.textContent = 'Ajoute le lien direct de l’image.'; return; }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' || !/(^|\.)postimg\.cc$/i.test(parsed.hostname)) {
+      message.textContent = 'Utilise le lien direct HTTPS de Postimages (i.postimg.cc).';
+      return;
+    }
+  } catch (_) { message.textContent = 'Le lien de l’image est invalide.'; return; }
+  const { error } = await supabaseClient.from('images').insert([{ title: title || 'Image', image_url: url }]);
+  if (error) { message.textContent = 'Erreur : ' + error.message; return; }
+  document.getElementById('imageTitle').value = '';
+  document.getElementById('imageUrl').value = '';
+  message.textContent = 'Image ajoutée à la galerie !';
+  await chargerImages();
+}
+
+async function supprimerImage(id) {
+  if (!confirm('Supprimer cette image de la galerie ?')) return;
+  const { error } = await supabaseClient.from('images').delete().eq('id', id);
+  const message = document.getElementById('imageAdminMessage');
+  if (error) { message.textContent = 'Suppression impossible : ' + error.message; return; }
+  message.textContent = 'Image supprimée.';
+  await chargerImages();
+}
 
 /* COMPTEUR DE VISITEURS */
 function getVisitorId() {
@@ -423,7 +494,7 @@ function showSection(id) {
   document.querySelectorAll('#heartMenuLinks [data-section]').forEach(button => {
     button.classList.toggle('active', button.dataset.section === id);
   });
-  if (id === 'image') renderPostimagesGallery();
+  if (id === 'image') chargerImages();
 }
 function toggleDestinations() {
   document.getElementById('destinationPanel').classList.toggle('open');
@@ -435,6 +506,7 @@ function ouvrirAccesAbonne() {
 }
 function ouvrirAdmin() {
   document.getElementById('adminPanel').style.display = 'block';
+  chargerImages();
 }
 
 function creerCarteVideo(video, zone) {
@@ -687,7 +759,7 @@ document.querySelectorAll('#heartMenuLinks [data-section]').forEach(button => {
   });
 });
 
-renderPostimagesGallery();
+chargerImages();
 verifierAdmin();
 registerVisitor();
 </script>
